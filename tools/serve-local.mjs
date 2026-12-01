@@ -14,10 +14,14 @@
  * visit this website. Once past the warning the origin is https and the
  * gate works.
  *
- * Usage:  node tools/serve-local.mjs [--port 8443]
+ * For this machine alone, --http skips all of that and serves plain http on
+ * localhost, which browsers already treat as a secure context.
+ *
+ * Usage:  node tools/serve-local.mjs [--http] [--port 8443]
  */
 
-import { createServer } from 'node:https';
+import { createServer as createHttpsServer } from 'node:https';
+import { createServer as createHttpServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { readFile, mkdir, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -28,8 +32,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CERT_DIR = path.join(ROOT, 'certs');
+const HTTP_ONLY = process.argv.includes('--http');
 const portArg = process.argv.indexOf('--port');
-const PORT = portArg === -1 ? 8443 : Number(process.argv[portArg + 1]);
+const PORT = portArg !== -1 ? Number(process.argv[portArg + 1]) : HTTP_ONLY ? 8788 : 8443;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -83,17 +88,12 @@ function ensureCert(ip) {
 }
 
 const ip = lanAddress();
-if (!ip) {
-  console.error('No network address found. Are you on Wi-Fi?');
+if (!ip && !HTTP_ONLY) {
+  console.error('No network address found. Are you on Wi-Fi? (--http serves localhost only.)');
   process.exit(1);
 }
 
-const { crt, key } = ensureCert(ip);
-
-createServer({
-  cert: await readFile(crt),
-  key: await readFile(key),
-}, async (req, res) => {
+const handler = async (req, res) => {
   try {
     const rel = decodeURIComponent(new URL(req.url, 'https://localhost').pathname);
     let file = path.join(ROOT, rel);
@@ -123,10 +123,26 @@ createServer({
   } catch (err) {
     res.writeHead(500).end(String(err));
   }
-}).listen(PORT, '0.0.0.0', () => {
-  console.log(`\nServing ${ROOT}\n`);
-  console.log(`  this machine:  https://localhost:${PORT}/games/calendar/`);
-  console.log(`  the phone:     https://${ip}:${PORT}/games/calendar/`);
-  console.log('\nSame Wi-Fi on both. Safari will warn about the certificate:');
-  console.log('Show Details -> visit this website. Ctrl-C stops the server.\n');
-});
+};
+
+if (HTTP_ONLY) {
+  // localhost is a secure context without a certificate, so this is enough
+  // for testing here. Bound to the loopback address only: plain http on the
+  // network would not work anyway, since the gate needs WebCrypto.
+  createHttpServer(handler).listen(PORT, '127.0.0.1', () => {
+    console.log(`\nServing ${ROOT}`);
+    console.log(`\n  http://localhost:${PORT}/games/calendar/\n`);
+  });
+} else {
+  const { crt, key } = ensureCert(ip);
+  createHttpsServer({
+    cert: await readFile(crt),
+    key: await readFile(key),
+  }, handler).listen(PORT, '0.0.0.0', () => {
+    console.log(`\nServing ${ROOT}\n`);
+    console.log(`  this machine:  https://localhost:${PORT}/games/calendar/`);
+    console.log(`  the phone:     https://${ip}:${PORT}/games/calendar/`);
+    console.log('\nSame Wi-Fi on both. Safari will warn about the certificate:');
+    console.log('Show Details -> visit this website. Ctrl-C stops the server.\n');
+  });
+}
