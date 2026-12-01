@@ -52,7 +52,7 @@ WebCrypto only works in a secure context, so `file://` will not do. Anything
 serving over localhost is enough:
 
 ```bash
-python3 -m http.server 8788
+node tools/serve-local.mjs --http
 ```
 
 Then open http://localhost:8788/games/calendar/ .
