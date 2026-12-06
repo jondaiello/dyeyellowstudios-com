@@ -45,7 +45,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 
 <style>
   /* ---- Light (default) ---- */
@@ -607,6 +607,67 @@
     .cta:hover, .cta:focus-visible { transform: none; }
     .theme-toggle { transition: none; }
   }
+  /* ---- "I was here" counter ----
+     The count comes from a tiny Cloudflare Worker (tools/hello-counter)
+     that stores one number and nothing about the visitor. Everything
+     below stays hidden until the Worker answers, so if it is ever down
+     the footer simply reads "Made in Ohio" as it always has. */
+  .hello-bits:not([hidden]) { display: contents; }
+  /* Lives in the footer as one sentence from the studio, with the
+     button on its own line beneath it and the privacy promise under
+     that. Same small, muted register as the rest of the footer. */
+  footer.hello-ready .hello-sentence { flex-wrap: wrap; font-size: 0.95rem; margin-bottom: 12px; }
+  /* Three pixel squares between the counter and the copyright: a quiet
+     break that echoes the counter's pixel font. Drawn in CSS rather than
+     typed characters so they stay crisp and identical in every font. */
+  .footer-sep { display: flex; justify-content: center; gap: 6px; margin: 0 0 18px; }
+  .footer-sep span { width: 4px; height: 4px; background: var(--muted); opacity: 0.5; }
+  footer .hello-note { margin: 10px 0 18px; font-size: 0.75rem; opacity: 0.85; text-wrap: balance; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  /* Quiet by design: tiles barely lift off the page, digits sit at
+     the muted text colour, so it reads as a detail, not a feature. */
+  .counter {
+    display: inline-flex; align-items: flex-end; gap: 2px;
+  }
+  .counter span {
+    display: block; width: 1.6em; padding: 5px 0 4px;
+    font: 400 0.7rem/1 "Press Start 2P", ui-monospace, monospace;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+  /* Commas get a tile of their own, a little narrower than a digit. */
+  .counter span.sep { width: 1.1em; }
+  .counter span.flip { animation: flip 260ms ease; }
+  @keyframes flip { 0% { transform: translateY(-30%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  /* A soft tile in the counter's tint: no outline at rest, so it sits
+     quietly in the footer. The studio yellow appears only on hover or
+     keyboard focus. */
+  .hello-btn {
+    font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+    padding: 5px 13px; border-radius: 999px;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+    border: 1px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .hello-btn:hover:not(:disabled), .hello-btn:focus-visible {
+    color: var(--fg);
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--yellow) 25%, transparent);
+  }
+  /* Yellow alone is faint on the light theme's cream, so keyboard focus
+     also gets the site's usual focus ring. */
+  .hello-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+  .hello-btn:disabled { cursor: default; background: none; opacity: 0.7; }
+  @media (prefers-reduced-motion: reduce) {
+    .counter span.flip { animation: none; }
+    .hello-btn { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -765,12 +826,24 @@
   <div class="ground" id="ground"></div>
 
   <footer>
-    <p class="made">
+    <p class="made hello-sentence">
       Made in
       <svg class="ohio" viewBox="0 0 41.7 47.07" role="img" aria-label="Ohio">
         <path d="M41.14,6.19 41.15,6.33 41.38,10.94 41.39,11.05 41.52,13.97 41.56,14.6 41.7,17.36 40.29,18.16 40.89,20.58 40.36,23.3 40.21,23.69 40.0,25.32 39.33,27.68 39.24,29.42 38.17,30.95 37.27,31.86 36.26,33.1 34.09,34.57 33.72,33.99 33.66,33.9 33.43,33.73 33.31,33.71 33.22,33.73 33.11,33.81 32.4,34.5 30.93,35.98 30.65,36.46 30.43,36.82 30.49,37.92 29.85,38.11 29.84,38.22 29.87,38.4 29.96,38.56 30.06,38.65 30.27,38.83 30.36,38.96 30.48,40.02 30.45,40.13 29.32,40.75 28.99,40.8 29.06,40.12 29.04,40.02 28.84,39.63 28.67,39.36 27.99,38.88 27.98,38.88 27.83,38.86 27.65,38.93 27.11,39.65 27.06,39.83 26.69,41.03 26.33,43.08 26.33,43.09 26.47,44.16 26.47,44.25 26.47,44.27 26.46,44.31 26.44,44.39 26.42,44.45 26.38,44.51 26.35,44.54 26.29,44.57 26.26,44.59 26.2,44.6 26.01,44.62 25.34,44.76 25.27,45.32 25.26,45.35 25.11,46.26 25.08,46.35 25.06,46.43 25.02,46.51 24.96,46.57 24.85,46.62 23.2,47.07 22.32,46.94 21.57,45.87 20.04,45.07 20.0,45.04 19.8,44.87 19.8,44.85 19.73,44.75 19.68,44.6 19.66,44.55 19.48,43.68 19.43,43.27 19.45,43.11 19.45,43.11 19.45,43.09 19.45,43.0 19.44,42.92 19.44,42.9 19.44,42.89 19.43,42.85 19.4,42.81 19.39,42.79 19.35,42.73 19.26,42.67 19.21,42.67 19.19,42.67 18.91,42.76 18.04,43.04 17.85,43.1 17.85,43.1 15.37,44.75 14.85,44.26 14.83,44.25 14.51,44.05 14.49,44.04 13.45,43.66 13.06,43.52 13.05,43.51 12.96,43.5 12.84,43.51 12.02,43.76 11.91,43.82 11.82,43.94 11.71,44.38 11.13,44.38 10.4,43.91 9.63,42.91 9.57,42.85 9.46,42.79 9.12,42.71 7.63,42.7 5.85,41.96 5.83,41.37 4.94,39.46 3.08,38.52 1.91,38.8 0.0,38.41 0.0,35.81 0.0,32.99 0.0,32.4 0.0,30.33 0.0,27.86 0.0,26.71 0.0,22.75 0.0,22.2 0.0,19.34 0.0,17.32 0.0,14.79 0.0,13.93 0.0,10.5 0.0,10.26 0.0,8.25 0.0,6.9 0.0,4.75 3.85,4.6 4.22,4.58 8.82,4.36 9.94,4.29 12.9,4.13 15.65,5.48 16.65,5.83 18.69,6.19 19.02,6.09 20.01,6.86 20.26,7.06 21.03,7.89 21.6,8.24 22.03,8.43 22.18,8.47 22.35,8.47 22.54,8.39 22.82,8.25 23.61,7.81 27.22,6.69 27.28,6.75 27.33,6.78 27.52,6.87 28.11,6.95 29.38,6.86 29.44,6.84 29.7,6.66 30.43,6.13 30.74,5.86 31.66,5.0 31.77,4.9 32.19,4.34 32.69,3.87 33.01,3.59 33.63,3.15 35.84,2.02 36.29,1.8 40.84,0.0 40.92,1.66Z"/>
       </svg>
+      <span class="hello-bits" id="helloBits" hidden>
+        for the
+        <span class="counter" id="helloCounter" aria-hidden="true"></span>
+        <span class="sr-only" id="helloNumber" aria-live="polite"></span>
+        <span id="helloCaption">people</span>
+        who stopped by.
+      </span>
     </p>
+    <div id="helloExtras" hidden>
+      <button class="hello-btn" id="helloBtn" type="button">&#128075; I was here</button>
+      <p class="hello-note">No cookies, no tracking. Just a simple counter.</p>
+      <div class="footer-sep" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
     <p class="legal">&copy; <span id="year">2026</span> Dye Yellow Studios, LLC. All rights reserved.</p>
   </footer>
 
@@ -2328,6 +2401,65 @@
     try { remembered = window.localStorage.getItem(MAGIC_KEY) === '1'; } catch (e) {}
     setMagic(FORCED || remembered);
   })();
+  </script>
+  <script>
+    /* ---- "I was here" counter ----
+       One GET on load to show the total, one POST if someone clicks.
+       No cookies are sent (cross-origin fetch omits them) and the
+       Referer is stripped, so the Worker learns nothing but "+1". */
+    (function () {
+      var ENDPOINT = 'https://hello-counter.dyeyellow.workers.dev';
+      var footer = document.querySelector('footer');
+      var bits = document.getElementById('helloBits');
+      var extras = document.getElementById('helloExtras');
+      var box = document.getElementById('helloCounter');
+      var num = document.getElementById('helloNumber');
+      var cap = document.getElementById('helloCaption');
+      var btn = document.getElementById('helloBtn');
+      if (!window.fetch || !footer || !btn) return;
+
+      function ask(method) {
+        return fetch(ENDPOINT, { method: method, cache: 'no-store', referrerPolicy: 'no-referrer' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (d) {
+            var n = Number(d && d.count);
+            return isFinite(n) ? n : Promise.reject('bad count');
+          });
+      }
+
+      /* 427, then 1,000 once it gets there. Commas get a tile of their
+         own; digits that changed flip into place. */
+      function render(count, animate) {
+        var str = count.toLocaleString('en-US');
+        var old = box.textContent;
+        box.innerHTML = '';
+        for (var i = 0; i < str.length; i++) {
+          var d = document.createElement('span');
+          d.textContent = str[i];
+          if (str[i] === ',') d.className = 'sep';
+          else if (animate && old[i] !== str[i]) d.className = 'flip';
+          box.appendChild(d);
+        }
+        num.textContent = str;
+        cap.textContent = count === 1 ? 'person' : 'people';
+      }
+
+      ask('GET').then(function (count) {
+        render(count, false);
+        bits.hidden = false;
+        extras.hidden = false;
+        footer.classList.add('hello-ready');
+      }).catch(function () { /* Worker unreachable: leave the plain footer. */ });
+
+      /* One click per page view. A reload brings the button back, and
+         that is fine: it is a fun number, not a metric. */
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        btn.textContent = 'Thanks for stopping by!';
+        ask('POST').then(function (count) { render(count, true); })
+          .catch(function () { /* Keep the thanks; the count just stays put. */ });
+      });
+    })();
   </script>
 </body>
 </html>
