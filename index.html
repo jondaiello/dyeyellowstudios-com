@@ -329,7 +329,6 @@
 
   footer {
     flex: none;
-    border-top: 1px solid var(--rule);
     padding: 24px 16px;
     text-align: center;
     font-size: 0.85rem;
@@ -459,16 +458,17 @@
   }
 
   /* The play-test sign-up closes the page, on the same measure as
-     Philosophy. The rule above it marks the hand-off from reading to
-     joining in. */
+     Philosophy. A rounded box, in the same rule colour, sets it apart
+     as the hand-off from reading to joining in. */
   .contact-section {
     flex: none;
-    width: 100%;
+    width: calc(100% - 32px);
     max-width: var(--max);
-    margin: 0 auto;
-    padding: 40px 16px 72px;
+    margin: 8px auto 48px;
+    padding: 40px 24px 48px;
     text-align: center;
-    border-top: 1px solid var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
   }
 
   .philosophy h2,
@@ -554,7 +554,7 @@
 
   @media (max-width: 480px) {
     .philosophy { padding-bottom: 32px; }
-    .contact-section { padding: 32px 16px 56px; }
+    .contact-section { padding: 32px 16px 40px; margin-bottom: 32px; }
     .tenets { gap: 24px; }
     .tenets li { grid-template-columns: 1.7em 1fr; }
     .tenets .num { font-size: 1rem; }
